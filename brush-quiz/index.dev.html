@@ -3593,8 +3593,8 @@ function renderBanks(){
   }).join('');
 }
 
-/* ---------- 题库详情：标签/题型筛选 + 打标签 ---------- */
-let VB = { id:null, tag:'', type:'' };
+/* ---------- 题库详情：标签、题型和关键词筛选 ---------- */
+let VB = { id:null, tag:'', type:'', query:'' };
 
 function qTags(q){
   return String(q && q.tag || '').split(/[,，、]/).map(s => s.trim()).filter(Boolean);
@@ -3649,18 +3649,23 @@ function sortedBanks(){
   return DB.banks.slice().sort((a,b) => natCmp(a.name, b.name) * dir);
 }
 // 标签 + 题型组合筛选
-function filterQuestions(list, tags, types){
+function filterQuestions(list, tags, types, query = ''){
+  const keyword = normalizeQuestionSearch(query);
   return list.filter(q => {
     const qt = qTags(q);
     const okTag  = !tags  || !tags.length  || tags.some(t => qt.includes(t));
     const okType = !types || !types.length || types.includes(q.type);
-    return okTag && okType;
+    return okTag && okType && (!keyword ||
+      [q.stem, ...q.options.map(o => o.text)].some(text => normalizeQuestionSearch(text).includes(keyword)));
   });
+}
+function normalizeQuestionSearch(text){
+  return String(text || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 }
 function setQTag(q, tags){ q.tag = tags.join(','); }
 
 function viewBank(id){
-  VB = { id, tag:'', type:'' };
+  VB = { id, tag:'', type:'', query:'' };
   drawBankDetail();
   $('#bankDetail').scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -3668,7 +3673,7 @@ function viewBank(id){
 function drawBankDetail(){
   const b = findBank(VB.id); if(!b) return;
   const tags = bankTags(b);
-  const list = filterQuestions(b.questions, VB.tag ? [VB.tag] : [], VB.type ? [VB.type] : []);
+  const list = filterQuestions(b.questions, VB.tag ? [VB.tag] : [], VB.type ? [VB.type] : [], VB.query);
 
   let html = '<div class="card pad"><div class="between"><h3>' + esc(b.name) + '（' + b.questions.length + ' 题）</h3>'
     + '<button class="btn sm" id="closeBank">收起</button></div>'
@@ -3692,6 +3697,12 @@ function drawBankDetail(){
     + '</div></div>';
 
   // 批量打标签
+  html += '<form id="bankSearch" class="row mt" role="search">'
+    + '<label for="bankQuery">搜索本题库</label>'
+    + '<input type="search" id="bankQuery" value="' + esc(VB.query) + '" placeholder="输入题干、选项或代码关键词" style="flex:1;min-width:160px">'
+    + '<button class="btn sm primary" type="submit">搜索</button>'
+    + '<button class="btn sm" type="button" id="clearBankSearch">清空</button></form>';
+
   html += '<div class="row mt"><span class="small muted">当前筛选出 ' + list.length + ' 题</span>'
     + '<input type="text" id="bulkTag" placeholder="给这 ' + list.length + ' 题打标签（多个用逗号分隔）" style="flex:1;min-width:200px">'
     + '<button class="btn sm primary" id="btnBulkTag">打标签</button>'
@@ -3720,11 +3731,22 @@ function drawBankDetail(){
           + '<span class="mbar"><i class="' + (st.rate < 50 ? 'low' : st.rate < 80 ? 'mid' : '') + '" style="width:' + st.rate + '%"></i></span>'
           + '<span class="small">' + st.rate + '%</span></div>' : '')
       + '</div>';
-    }).join('') : '<div class="empty small">该筛选下没有题目</div>') + '</div></div>';
+    }).join('') : '<div class="empty small">没有匹配的题目，可以更换关键词或调整标签与题型。</div>') + '</div></div>';
 
   $('#bankDetail').innerHTML = html;
 
   $('#closeBank').onclick = () => { $('#bankDetail').innerHTML = ''; };
+  $('#bankSearch').onsubmit = event => {
+    event.preventDefault();
+    VB.query = $('#bankQuery').value.trim();
+    drawBankDetail();
+    $('#bankQuery').focus();
+  };
+  $('#clearBankSearch').onclick = () => {
+    VB.query = '';
+    drawBankDetail();
+    $('#bankQuery').focus();
+  };
   $$('#bankDetail [data-vtag]').forEach(el => el.onclick = () => { VB.tag = el.dataset.vtag; drawBankDetail(); });
   $$('#bankDetail [data-vtype]').forEach(el => el.onclick = () => { VB.type = el.dataset.vtype; drawBankDetail(); });
   $$('#bankDetail [data-tagdir]').forEach(el => el.onclick = () => { toggleTagSort(); drawBankDetail(); });
