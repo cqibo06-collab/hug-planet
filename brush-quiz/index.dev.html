@@ -500,7 +500,7 @@ details.raw pre{background:#f7f9fc;border:1px solid var(--line);border-radius:8p
 
   <!-- ================= 导入 ================= -->
   <section class="view" id="view-import">
-    <h2>导入题目</h2>
+    <h2>导入题目</h2><div id="importGroupSlot" class="row mt"></div>
     <p class="muted small">三种方式：粘贴文本（最常用，支持从 Word / PDF / 学习通复制的题目）、上传文件、手动录入。</p>
 
     <div class="card pad mt">
@@ -3412,8 +3412,55 @@ function reportHtml(r){
 /* =========================================================
    题库管理
    ========================================================= */
+
+document.addEventListener('change', event => {
+  const el = event.target;
+  if(el.matches('[data-group-filter]')){
+    if(el.dataset.groupFilter === 'import') DB.settings.importGroup = el.value;
+    else DB.settings.bankGroupFilter = el.value;
+    save(); renderHome(); renderBanks(); renderImportGroup();
+    $('#bankDetail').innerHTML = '';
+  }
+  if(el.matches('[data-bank-group]')){
+    const b = findBank(el.dataset.bankGroup);
+    if(b){ b.group = el.value; save(); renderHome(); renderBanks(); }
+  }
+});
+document.addEventListener('click', event => {
+  if(!event.target.closest('[data-new-group]')) return;
+  const name = prompt('分组名称（例如：常微分方程、Java）：');
+  if(!name || !name.trim()) return;
+  const group = name.trim();
+  DB.settings.bankGroups = [...new Set([...bankGroups(), group])];
+  DB.settings.importGroup = group;
+  DB.settings.bankGroupFilter = group;
+  save(); renderHome(); renderBanks(); renderImportGroup();
+  toast('已选择「'+group+'」，新导入题库将归入此组');
+});
+
+function bankGroup(b){ return typeof b.group === 'string' ? b.group.trim() : ''; }
+function selectedImportGroup(){ return DB.settings.importGroup || ''; }
+function bankGroups(){
+  return [...new Set([...(DB.settings.bankGroups || []), ...DB.banks.map(bankGroup), selectedImportGroup()])].filter(Boolean).sort(natCmp);
+}
+function groupOptions(value, all){
+  return (all ? '<option value="*">全部分组</option>' : '')
+    + '<option value=""' + (value === '' ? ' selected' : '') + '>未分组</option>'
+    + bankGroups().map(g => '<option value="'+esc(g)+'"'+(g === value ? ' selected' : '')+'>'+esc(g)+'</option>').join('');
+}
+function groupToolbar(importing){
+  const value = importing ? selectedImportGroup() : (DB.settings.bankGroupFilter ?? '*');
+  return '<label>题库分组 <select data-group-filter="'+(importing ? 'import' : 'list')+'">'+groupOptions(value, !importing)+'</select></label> '
+    + '<button class="btn sm" data-new-group="1">新建分组</button>'
+    + (importing ? '<span class="small muted">新建或追加题库时使用此分组；手动录入已有题库时沿用其分组。</span>' : '');
+}
+function renderImportGroup(){ $('#importGroupSlot').innerHTML = groupToolbar(true); }
+function visibleBanks(){
+  const group = DB.settings.bankGroupFilter ?? '*';
+  return sortedBanks().filter(b => group === '*' || bankGroup(b) === group);
+}
 function addBank(name, questions){
-  const b = { id:uid('b'), name: name || ('题库' + (DB.banks.length+1)), created: Date.now(), questions };
+  const b = { id:uid('b'), name: name || ('题库' + (DB.banks.length+1)), created: Date.now(), group:selectedImportGroup(), questions };
   DB.banks.push(b); save(); return b;
 }
 function findBank(id){ return DB.banks.find(b => b.id === id); }
@@ -3421,7 +3468,7 @@ function findBankByName(name){ return DB.banks.find(b => b.name === name); }
 function totalQuestions(){ return DB.banks.reduce((s,b)=>s+b.questions.length, 0); }
 // 同名题库则追加，否则新建
 function upsertBank(name, questions){
-  const ex = findBankByName(name);
+  const ex = DB.banks.find(b => b.name === name && bankGroup(b) === selectedImportGroup());
   if(ex){ ex.questions = ex.questions.concat(questions); return { bank:ex, appended:true, added:questions.length }; }
   const b = addBank(name, questions);
   return { bank:b, appended:false, added:questions.length };
@@ -3512,6 +3559,7 @@ function go(view){
   window.scrollTo(0,0);
   if(view === 'home')   renderHome();
   if(view === 'bank')   renderBanks();
+  if(view === 'import') renderImportGroup();
   if(view === 'wrong')  renderWrong();
   if(view === 'point')  renderPoints();
   if(view === 'library') renderLibrary();
@@ -3557,13 +3605,13 @@ function renderHome(){
   });
 
   const box = $('#homeBanks');
-  box.innerHTML = DB.banks.length ? sortedBanks().map(b => {
+  box.innerHTML = DB.banks.length ? visibleBanks().map(b => {
     const cnt = {};
     b.questions.forEach(q => cnt[q.type] = (cnt[q.type]||0)+1);
     const tags = Object.keys(cnt).map(t => '<span class="tag">'+TYPE_NAME[t]+' '+cnt[t]+'</span>').join('');
     const tg = bankTags(b).slice(0,3).map(t => esc(t.tag));
     return '<div class="bank-item">'
-      + '<div style="flex:1"><div class="nm">'+esc(b.name)+'</div>'
+      + '<div style="flex:1"><div class="nm">'+esc(b.name)+' <span class="tag">'+esc(bankGroup(b) || '未分组')+'</span></div>'
       + '<div class="meta">共 '+b.questions.length+' 题 · '+tags
       + (tg.length ? ' · '+tg.join('、') : '') + '</div></div>'
       + '<button class="btn sm primary" data-practice="'+b.id+'">练习</button>'
@@ -3573,7 +3621,7 @@ function renderHome(){
 
   // 章节排序方向按钮（题库多于一个才有意义）
   const sslot = $('#homeBankSort');
-  sslot.innerHTML = DB.banks.length > 1 ? tagDirBtn() : '';
+  sslot.innerHTML = groupToolbar(false) + (DB.banks.length > 1 ? tagDirBtn() : '');
   const sb = sslot.querySelector('[data-tagdir]');
   if(sb) sb.onclick = () => { toggleTagSort(); renderHome(); };
 
@@ -3680,7 +3728,7 @@ function drawHomePoints(){
 function renderBanks(){
   const box = $('#bankList');
   const sslot = $('#bankSortSlot');
-  sslot.innerHTML = DB.banks.length > 1 ? tagDirBtn() : '';
+  sslot.innerHTML = groupToolbar(false) + (DB.banks.length > 1 ? tagDirBtn() : '');
   const sb = sslot.querySelector('[data-tagdir]');
   if(sb) sb.onclick = () => { toggleTagSort(); renderBanks(); };
   if(!DB.banks.length){
@@ -3688,13 +3736,14 @@ function renderBanks(){
     $('#bankDetail').innerHTML = '';
     return;
   }
-  box.innerHTML = sortedBanks().map(b => {
+  box.innerHTML = visibleBanks().map(b => {
     const tg = bankTags(b);
     return '<div class="bank-item">'
-    + '<div style="flex:1"><div class="nm">'+esc(b.name)+'</div>'
+    + '<div style="flex:1"><div class="nm">'+esc(b.name)+' <span class="tag">'+esc(bankGroup(b) || '未分组')+'</span></div>'
     + '<div class="meta">'+b.questions.length+' 题 · 创建于 '+fmtDate(b.created)
     + (tg.length ? ' · 标签：' + tg.slice(0,3).map(t=>esc(t.tag)+'('+t.n+')').join('、') + (tg.length>3?' 等 '+tg.length+' 个':'') : ' · 暂无标签')
     + '</div></div>'
+    + '<label class="small">分组 <select data-bank-group="'+b.id+'">'+groupOptions(bankGroup(b), false)+'</select></label>'
     + '<button class="btn sm" data-viewbank="'+b.id+'">查看/打标签</button>'
     + '<button class="btn sm" data-practice="'+b.id+'">练习</button>'
     + '<button class="btn sm" data-exam="'+b.id+'">考试</button>'
@@ -4886,7 +4935,7 @@ async function applyPayload(payload, mode){
       const src = Array.isArray(b.questions) ? b.questions : [];
       const qs = normQList(src);
       src.forEach((raw, i) => { if(raw && raw.id && qs[i]) map[raw.id] = qs[i].id; });
-      return { id: uid('b'), name: b.name || '导入题库', created: b.created || Date.now(), questions: qs };
+      return { id: uid('b'), name: b.name || '导入题库', created: b.created || Date.now(), group:bankGroup(b), questions: qs };
     });
     const remapObj = o => {
       const r = {};
@@ -4955,9 +5004,9 @@ async function applyPayload(payload, mode){
       const qs = dedupeList(normQList(b.questions), exist).out;
       qs.forEach(q => { exist[fp(q)] = 1; });
       if(!qs.length) return;
-      const t = findBankByName(b.name || '');
+      const t = DB.banks.find(x => x.name === (b.name || '') && bankGroup(x) === bankGroup(b));
       if(t) t.questions = t.questions.concat(qs);
-      else DB.banks.push({ id:uid('b'), name: b.name || '导入题库', created: Date.now(), questions: qs });
+      else DB.banks.push({ id:uid('b'), name: b.name || '导入题库', created: Date.now(), group:bankGroup(b), questions: qs });
     });
     const wm = {}; DB.wrong.forEach(w => { wm[w.qid] = 1; });
     (payload.wrong || []).forEach(w => { if(!wm[w.qid]) DB.wrong.push(w); });
