@@ -24,7 +24,8 @@ for (const file of ['index.dev.html', 'index.html']) {
       startTimer: noop, renderQ: noop, renderSheet: noop, clearInterval: noop,
       $: () => ({}), renderResult: noop, touchRight: noop, touchStat: noop,
       logAttempt: noop, pushWrong: noop,
-      judge: () => ({ state: 'unanswered', got: 0 })
+      judge: () => ({ state: 'unanswered', got: 0 }),
+      gameState: () => ({ combo: 0 })   // startSession 里的连击清零依赖 gameState，沙盒里给个最小桩
     });
     vm.runInContext(session + '\n' + submit, context);
     return context;
