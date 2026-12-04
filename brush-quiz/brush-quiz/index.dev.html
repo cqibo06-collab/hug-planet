@@ -587,6 +587,7 @@ details.raw pre{background:#f7f9fc;border:1px solid var(--line);border-radius:8p
       <p>支持单选 / 多选 / 判断 / 填空 / 简答 · 练习模式即时看解析 · 考试模式交卷判分 · 自动收错题</p>
     </div>
     <div id="playerCardSlot"></div>
+    <div id="javaRankHomeSlot" class="mt2"></div>
 
     <div class="stat-grid">
       <div class="stat"><b id="s1">0</b><span>题库数量</span></div>
@@ -736,6 +737,7 @@ B. …
       <div class="timer" id="qTimer"></div>
       <button class="btn sm primary" id="qSubmit">交卷</button>
     </div>
+    <div id="javaRankQuizSlot" class="mt"></div>
     <div class="quiz-body">
       <div class="card qcard" id="qCard"></div>
       <div class="card pad sheet">
@@ -936,6 +938,7 @@ B. …
     </div>
 
     <div class="card pad mt" id="rankCard"></div>
+    <div id="javaRankRewardsSlot" class="mt"></div>
 
     <div class="card pad mt">
       <div class="between"><h3>🏅 成就徽章</h3><span class="small muted" id="achCount"></span></div>
@@ -3803,6 +3806,77 @@ function judge(q, my){
 }
 
 /* =========================================================
+   Java 专属段位：按完成过的不同 Java 题目数量晋级。
+   与原金币段位完全独立；重复作答同一道题不会重复累计。
+   ========================================================= */
+const JAVA_RANKS = [
+  { n:'初心者', min:40, ico:'🌱' },
+  { n:'见习生', min:120, ico:'📘' },
+  { n:'得业生', min:200, ico:'🧩' },
+  { n:'阴阳少属', min:330, ico:'⚔️' },
+  { n:'阴阳中司', min:480, ico:'🛡️' },
+  { n:'阴阳大允', min:600, ico:'🔥' },
+  { n:'阴阳名士', min:720, ico:'💠' },
+  { n:'大阴阳师', min:900, ico:'🌟' },
+  { n:'大阴阳师之主', min:1243, ico:'👑' }
+];
+function javaBanks(){
+  return (DB.banks || []).filter(b => /java|爪哇/i.test(String(b.name || '') + ' ' + String(b.group || '')));
+}
+function javaProgressInfo(){
+  const banks = javaBanks();
+  if(!banks.length) return null;
+  const javaIds = new Set();
+  let total = 0;
+  banks.forEach(b => (b.questions || []).forEach(q => {
+    if(q && q.id){ javaIds.add(q.id); total++; }
+  }));
+  const attempted = new Set((DB.qlog || []).map(l => l && l.qid).filter(Boolean));
+  let count = 0;
+  javaIds.forEach(id => { if(attempted.has(id)) count++; });
+  let idx = -1;
+  JAVA_RANKS.forEach((r,i) => { if(count >= r.min) idx = i; });
+  const current = idx >= 0 ? JAVA_RANKS[idx] : { n:'尚未入段', min:0, ico:'🎯' };
+  const next = JAVA_RANKS[idx + 1] || null;
+  const base = idx >= 0 ? current.min : 0;
+  const remaining = next ? Math.max(0, next.min - count) : 0;
+  const segmentPct = next ? Math.max(0, Math.min(100, Math.round((count - base) / (next.min - base) * 100))) : 100;
+  return { banks, count, total, idx, current, next, base, remaining, segmentPct };
+}
+function javaRankCardHtml(info, compact){
+  const nextText = info.next
+    ? '距离下一段「' + info.next.n + '」还差 <b>' + info.remaining + '</b> 题'
+    : '已达到 Java 最高段位！';
+  const progressText = info.next ? (info.count + ' / ' + info.next.min + ' 题') : (info.count + ' / 1243 题');
+  const ranks = JAVA_RANKS.map((r,i) => {
+    const done = i <= info.idx;
+    const target = i === info.idx + 1;
+    return '<div class="small" style="padding:9px 10px;border:1px solid ' + (done ? '#b8dfc5' : target ? '#b8cff5' : 'var(--line)') + ';border-radius:10px;background:' + (done ? '#f0faf3' : target ? 'var(--primary-soft)' : 'var(--card)') + '">'
+      + '<div style="display:flex;justify-content:space-between;gap:6px"><b>' + r.ico + ' ' + r.n + '</b><span class="muted">' + (done ? '已达成 ✓' : target ? '下一目标' : '未解锁') + '</span></div>'
+      + '<div class="muted mt2">累计完成 ' + r.min + ' 题</div></div>';
+  }).join('');
+  return '<div class="card pad" style="border:1px solid #c9d9f5;background:linear-gradient(135deg,var(--card),var(--primary-soft))">'
+    + '<div class="between" style="align-items:flex-start;gap:10px"><div><h3 style="margin:0">☯ Java 专属段位</h3><div class="small muted mt2">只统计 Java 题库中完成过的不同题目，重复刷题不重复计数</div></div><span class="tag blue">' + info.banks.length + ' 个 Java 题库</span></div>'
+    + '<div class="row mt" style="align-items:center;gap:12px"><div class="rank-emblem" style="width:58px;height:58px;flex-basis:58px;font-size:30px">' + info.current.ico + '</div><div style="flex:1;min-width:180px"><div class="rank-name">' + info.current.n + '</div><div class="rank-sub">已完成 <b>' + info.count + '</b> / ' + info.total + ' 道 Java 题</div></div></div>'
+    + '<div class="rank-progress mt" style="min-width:0"><div class="label"><span>' + nextText + '</span><b>' + progressText + '</b></div><div class="expbar"><i style="width:' + info.segmentPct + '%"></i></div></div>'
+    + (compact ? '' : '<div class="grid2 mt">' + ranks + '</div>')
+    + '</div>';
+}
+function renderJavaRankCards(){
+  const info = javaProgressInfo();
+  const home = document.getElementById('javaRankHomeSlot');
+  if(home) home.innerHTML = info ? javaRankCardHtml(info, false) : '';
+  const rewards = document.getElementById('javaRankRewardsSlot');
+  if(rewards) rewards.innerHTML = info ? javaRankCardHtml(info, false) : '';
+  const quiz = document.getElementById('javaRankQuizSlot');
+  if(quiz){
+    const sessionIds = new Set(S && S.list ? S.list.map(q => q && q.id).filter(Boolean) : []);
+    const sessionIsJava = !!info && info.banks.some(b => (b.questions || []).some(q => q && sessionIds.has(q.id)));
+    quiz.innerHTML = sessionIsJava ? javaRankCardHtml(info, true) : '';
+  }
+}
+
+/* =========================================================
    视图路由
    ========================================================= */
 let CUR_VIEW = 'home';                       // 当前页签，粘贴文件时用它判断"在不在导入页"
@@ -3825,6 +3899,7 @@ function go(view){
   if(view === 'rewards')renderRewards();
   if(view === 'import') syncBankSelect();
   renderHud();
+  renderJavaRankCards();
 }
 
 /* =========================================================
@@ -3840,6 +3915,7 @@ function renderHome(){
 
   drawPlayerCard();
   drawHomePoints();
+  renderJavaRankCards();
 
   // 每份练习独立保存，切换章节不会覆盖其他进度。
   const rslot = $('#resumeSlot');
@@ -5425,6 +5501,7 @@ function curQ(){ return S ? S.list[S.idx] : null; }
 
 function renderQ(){
   const q = curQ(); if(!q) return;
+  renderJavaRankCards();
   const idxChanged = S._renderedIdx !== S.idx;   // 只有切题时才回顶，同题重渲染（判分反馈等）不动位置
   if(S._renderedIdx !== S.idx){ S._renderedIdx = S.idx; S.qStartAt = Date.now(); }   // 用于统计单题耗时
   const my = S.answers[q.id] || [];
