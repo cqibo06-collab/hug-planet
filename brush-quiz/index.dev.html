@@ -936,6 +936,7 @@ B. …
     </div>
 
     <div class="card pad mt" id="rankCard"></div>
+    <div class="card pad mt" id="javaRankCard" style="display:none"></div>
 
     <div class="card pad mt">
       <div class="between"><h3>🏅 成就徽章</h3><span class="small muted" id="achCount"></span></div>
@@ -1288,6 +1289,7 @@ function logAttempt(qid, ok, sec, conf, state){
   if(DB.qlog.length > 6000) DB.qlog = DB.qlog.slice(-4000);   // 防止无限膨胀
   earnForAttempt(qid, ok, state);                            // 游戏化：一题一次金币
   renderHud();
+  renderJavaRankCard();
 }
 function qLogs(qid, from, to){
   return (DB.qlog || []).filter(l => l.qid === qid && (!from || l.ts >= from) && (!to || l.ts < to));
@@ -6197,6 +6199,50 @@ function renderStats(){
     ).join('') + '</table></div>';
 }
 
+/* Java 专属段位：按已作答的不同题目数量晋级，不影响原有金币段位。 */
+const JAVA_RANKS = [
+  { n:'初心者', min:40, ico:'🌱' },
+  { n:'见习生', min:120, ico:'📘' },
+  { n:'得业生', min:200, ico:'🧩' },
+  { n:'阴阳少属', min:330, ico:'⚔️' },
+  { n:'阴阳中司', min:480, ico:'🛡️' },
+  { n:'阴阳大允', min:600, ico:'🔥' },
+  { n:'阴阳名士', min:720, ico:'💠' },
+  { n:'大阴阳师', min:900, ico:'🌟' },
+  { n:'大阴阳师之主', min:1243, ico:'👑' }
+];
+function javaProgressInfo(){
+  const javaBanks = DB.banks || [];
+  if(!javaBanks.length) return null;
+  const attempted = new Set((DB.qlog||[]).map(l => l.qid));
+  const ids = new Set();
+  javaBanks.forEach(b => (b.questions||[]).forEach(q => {
+    if(q && q.id && attempted.has(q.id)) ids.add(q.id);
+  }));
+  const count = ids.size;
+  let idx = -1;
+  JAVA_RANKS.forEach((r,i) => { if(count >= r.min) idx = i; });
+  const next = JAVA_RANKS[idx+1] || null;
+  const current = idx >= 0 ? JAVA_RANKS[idx] : { n:'尚未入段', min:0, ico:'🎯' };
+  const previous = idx >= 0 ? current.min : 0;
+  return { count, idx, current, next, previous, total:javaBanks.reduce((n,b)=>n+(b.questions||[]).length,0) };
+}
+function renderJavaRankCard(){
+  const el = document.getElementById('javaRankCard');
+  if(!el) return;
+  const info = javaProgressInfo();
+  if(!info){ el.style.display='none'; return; }
+  el.style.display='block';
+  const pct = info.next ? Math.min(100, Math.round(info.count/info.next.min*100)) : 100;
+  const remaining = info.next ? Math.max(0, info.next.min-info.count) : 0;
+  el.innerHTML = '<div class="between"><h3>☯ Java 学习段位</h3><span class="small muted">按完成题数晋级</span></div>'
+    + '<div class="row mt" style="align-items:center;gap:12px"><div class="rank-emblem">'+info.current.ico+'</div><div><div class="rank-name">'+info.current.n+'</div>'
+    + '<div class="rank-sub">已完成 '+info.count+' 道不同题目 · 题库共 '+info.total+' 题</div></div></div>'
+    + '<div class="rank-progress mt"><div class="label"><span>'+(info.next ? '距离 '+info.next.n+' 还差 '+remaining+' 题' : '已达到 Java 最高段位')+'</span><span>'+info.count+(info.next?' / '+info.next.min:' / 1243')+'</span></div>'
+    + '<div class="expbar"><i style="width:'+pct+'%"></i></div></div>'
+    + '<div class="grid2 mt">'+JAVA_RANKS.map((r,i)=>'<div class="small" style="padding:7px 9px;border:1px solid var(--line);border-radius:10px;'+(i===info.idx?'background:var(--soft);font-weight:700':'')+'">'+r.ico+' '+r.n+' <span class="muted">· '+r.min+'题</span>'+(i<=info.idx?' ✓':'')+'</div>').join('')+'</div>';
+}
+
 /* =========================================================
    奖励页：段位 / 成就 / 商店 / 兑换记录
    ========================================================= */
@@ -6213,6 +6259,8 @@ function renderRewards(){
     + '<div class="rank-progress"><div class="label"><span>'+(nx ? '距离 '+nx.ico+' '+nx.n+' 还差 '+needNext+' 金币（'+Math.ceil(needNext/COIN_PER_Q)+' 题）' : '已达最高段位')+'</span>'
     + '<span>'+r.min+' → '+(nx ? nx.min : 'MAX')+'</span></div><div class="expbar"><i style="width:'+segPct+'%"></i></div></div>'
     + '<div class="row mt" style="justify-content:flex-end"><button class="btn sm" id="btnRankEdit">改段位</button></div>';
+
+  renderJavaRankCard();
 
   // 成就
   const got = ACHIEVEMENTS.filter(a => g.ach[a.k]).length;

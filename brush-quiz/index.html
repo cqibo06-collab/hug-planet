@@ -24,7 +24,7 @@ B. …
 数据结构 > 线性表 > 单链表的头插法
 数据结构 > 栈和队列 > 栈的应用：括号匹配
 操作系统 > 进程管理 > PV 操作
-操作系统 > 死锁 > 银行家算法"></textarea><div class="row mt"><button class="btn primary" id="btnAddPts">添加到知识树</button><button class="btn" id="btnAutoLinkAll">按名称/标签自动关联题目</button><button class="btn" id="btnPtsFromTags">从题库标签生成知识点</button><button class="btn ghost" id="btnPtHelp">格式说明</button></div><div class="row mt"><input type="text" id="ptOne" placeholder="快速添加单个知识点（如：二叉树的遍历）" style="flex:1;min-width:200px"><select id="ptParent" style="max-width:280px"></select><button class="btn primary" id="btnAddPtsOne">添加</button></div><div id="ptAddMsg" class="small mt"></div></div><div class="card pad mt" id="goalBox"></div><div class="card pad mt" id="ptAdviceBox"></div><div class="card pad mt"><div class="between"><h3>知识树</h3><div class="row"><select id="ptFilter" style="max-width:200px"></select><button class="btn sm" id="btnExpandAll">展开全部</button><button class="btn sm" id="btnCollapseAll">折叠全部</button></div></div><div id="ptTree" class="mt"></div><div id="ptDetail" class="mt"></div></div></section><section class="view" id="view-plan"><div class="hero"><h1>学习计划</h1><p id="planSummary" aria-live="polite"></p></div><div class="card pad mt plan-toolbar"><div class="row"><button class="btn sm" id="planPrev">前一天</button><label>日期 <input type="date" id="planDate"></label><button class="btn sm" id="planNext">后一天</button><button class="btn sm" id="planToday">今天</button><label>复习起始 <input type="time" id="planStart"></label></div><div class="row"><button class="btn sm primary" id="planSeed">载入 Java 八天计划</button><label>导入任务 TSV <input type="file" id="planImport" accept=".tsv,.txt"></label></div></div><div class="row mt" id="planTabs" aria-label="学习计划视图"><button class="btn sm" data-plan-tab="day">每日安排</button><button class="btn sm" data-plan-tab="overview">任务总览</button><button class="btn sm" data-plan-tab="classes">期末倒计时</button><button class="btn sm" data-plan-tab="history">完成记录</button></div><div id="planLive" class="plan-live mt" hidden></div><div id="planContent" class="mt"></div><div class="grid2 mt"><details class="card pad"><summary>新增任务</summary><form class="plan-form" id="planTaskForm"><label>科目 <input name="subject" value="Java" required maxlength="40"></label><label>知识点 <input name="topic" maxlength="100"></label><label>任务 <textarea name="title" required maxlength="350"></textarea></label><label>完成标准 <input name="criteria" maxlength="220"></label><label>预计分钟 <input name="minutes" type="number" min="5" max="220" value="30" required></label><label>日期 <input name="date" id="planTaskDate" type="date" required></label><label>截止日期 <input name="deadline" type="date"></label><label>资源 <input name="resource" maxlength="350"></label><button class="btn primary">添加任务</button></form></details><details class="card pad"><summary>新增占用</summary><form class="plan-form" id="planBlockForm"><label>事项 <input name="name" required maxlength="80"></label><label>日期 <input name="date" id="planBlockDate" type="date" required></label><label>开始 <input name="start" type="time" required></label><label>结束 <input name="end" type="time" required></label><button class="btn primary">添加占用</button></form></details><details class="card pad"><summary>分数目标与考试日</summary><form class="plan-form" id="planGoalForm"><label>Java 考试日期（留空使用课表最后一节） <input id="planExam" type="date"></label><label>目标分数（满分 100） <input id="planScore" type="number" min="0" max="100"></label><button class="btn primary">保存目标</button></form></details></div></section><section class="view" id="view-stats"><div class="between"><h2>学习记录</h2><div class="row"><button class="btn" id="btnExportRecords">导出记录(CSV)</button><button class="btn danger" id="btnClearRecords">清空记录</button></div></div><div class="card pad mt" id="statsBox"></div><div class="card pad mt" id="weekBox"></div><div class="card pad mt" id="recordsBox"></div></section><section class="view" id="view-rewards"><div class="hero"><h1>刷题升级，攒金币换奖励</h1><p>每答一题 +5 金币（不论对错）· 连击只对有信心时给出额外鼓励 · 金币和段位只存在本机</p></div><div class="card pad mt" id="rankCard"></div><div class="card pad mt"><div class="between"><h3>🏅 成就徽章</h3><span class="small muted" id="achCount"></span></div><div class="ach-grid mt" id="achGrid"></div></div><div class="card pad mt"><div class="between"><div><h3>🎁 奖励商店</h3><p class="small muted" style="margin:2px 0 0">自己定奖励和价格，攒够点兑换；兑换记录会留在这里。</p></div><div class="row"><button class="btn sm primary" id="btnAddReward">＋ 新增奖励</button><button class="btn sm" id="btnResetRewards">恢复默认清单</button></div></div><div class="reward-grid mt" id="rewardGrid"></div></div><div class="card pad mt"><div class="between"><h3>兑换记录</h3><span class="small muted" id="redeemSummary"></span></div><div id="redeemList" class="mt"></div></div></section></div><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div><script>'use strict';
+操作系统 > 死锁 > 银行家算法"></textarea><div class="row mt"><button class="btn primary" id="btnAddPts">添加到知识树</button><button class="btn" id="btnAutoLinkAll">按名称/标签自动关联题目</button><button class="btn" id="btnPtsFromTags">从题库标签生成知识点</button><button class="btn ghost" id="btnPtHelp">格式说明</button></div><div class="row mt"><input type="text" id="ptOne" placeholder="快速添加单个知识点（如：二叉树的遍历）" style="flex:1;min-width:200px"><select id="ptParent" style="max-width:280px"></select><button class="btn primary" id="btnAddPtsOne">添加</button></div><div id="ptAddMsg" class="small mt"></div></div><div class="card pad mt" id="goalBox"></div><div class="card pad mt" id="ptAdviceBox"></div><div class="card pad mt"><div class="between"><h3>知识树</h3><div class="row"><select id="ptFilter" style="max-width:200px"></select><button class="btn sm" id="btnExpandAll">展开全部</button><button class="btn sm" id="btnCollapseAll">折叠全部</button></div></div><div id="ptTree" class="mt"></div><div id="ptDetail" class="mt"></div></div></section><section class="view" id="view-plan"><div class="hero"><h1>学习计划</h1><p id="planSummary" aria-live="polite"></p></div><div class="card pad mt plan-toolbar"><div class="row"><button class="btn sm" id="planPrev">前一天</button><label>日期 <input type="date" id="planDate"></label><button class="btn sm" id="planNext">后一天</button><button class="btn sm" id="planToday">今天</button><label>复习起始 <input type="time" id="planStart"></label></div><div class="row"><button class="btn sm primary" id="planSeed">载入 Java 八天计划</button><label>导入任务 TSV <input type="file" id="planImport" accept=".tsv,.txt"></label></div></div><div class="row mt" id="planTabs" aria-label="学习计划视图"><button class="btn sm" data-plan-tab="day">每日安排</button><button class="btn sm" data-plan-tab="overview">任务总览</button><button class="btn sm" data-plan-tab="classes">期末倒计时</button><button class="btn sm" data-plan-tab="history">完成记录</button></div><div id="planLive" class="plan-live mt" hidden></div><div id="planContent" class="mt"></div><div class="grid2 mt"><details class="card pad"><summary>新增任务</summary><form class="plan-form" id="planTaskForm"><label>科目 <input name="subject" value="Java" required maxlength="40"></label><label>知识点 <input name="topic" maxlength="100"></label><label>任务 <textarea name="title" required maxlength="350"></textarea></label><label>完成标准 <input name="criteria" maxlength="220"></label><label>预计分钟 <input name="minutes" type="number" min="5" max="220" value="30" required></label><label>日期 <input name="date" id="planTaskDate" type="date" required></label><label>截止日期 <input name="deadline" type="date"></label><label>资源 <input name="resource" maxlength="350"></label><button class="btn primary">添加任务</button></form></details><details class="card pad"><summary>新增占用</summary><form class="plan-form" id="planBlockForm"><label>事项 <input name="name" required maxlength="80"></label><label>日期 <input name="date" id="planBlockDate" type="date" required></label><label>开始 <input name="start" type="time" required></label><label>结束 <input name="end" type="time" required></label><button class="btn primary">添加占用</button></form></details><details class="card pad"><summary>分数目标与考试日</summary><form class="plan-form" id="planGoalForm"><label>Java 考试日期（留空使用课表最后一节） <input id="planExam" type="date"></label><label>目标分数（满分 100） <input id="planScore" type="number" min="0" max="100"></label><button class="btn primary">保存目标</button></form></details></div></section><section class="view" id="view-stats"><div class="between"><h2>学习记录</h2><div class="row"><button class="btn" id="btnExportRecords">导出记录(CSV)</button><button class="btn danger" id="btnClearRecords">清空记录</button></div></div><div class="card pad mt" id="statsBox"></div><div class="card pad mt" id="weekBox"></div><div class="card pad mt" id="recordsBox"></div></section><section class="view" id="view-rewards"><div class="hero"><h1>刷题升级，攒金币换奖励</h1><p>每答一题 +5 金币（不论对错）· 连击只对有信心时给出额外鼓励 · 金币和段位只存在本机</p></div><div class="card pad mt" id="rankCard"></div><div class="card pad mt" id="javaRankCard" style="display:none"></div><div class="card pad mt"><div class="between"><h3>🏅 成就徽章</h3><span class="small muted" id="achCount"></span></div><div class="ach-grid mt" id="achGrid"></div></div><div class="card pad mt"><div class="between"><div><h3>🎁 奖励商店</h3><p class="small muted" style="margin:2px 0 0">自己定奖励和价格，攒够点兑换；兑换记录会留在这里。</p></div><div class="row"><button class="btn sm primary" id="btnAddReward">＋ 新增奖励</button><button class="btn sm" id="btnResetRewards">恢复默认清单</button></div></div><div class="reward-grid mt" id="rewardGrid"></div></div><div class="card pad mt"><div class="between"><h3>兑换记录</h3><span class="small muted" id="redeemSummary"></span></div><div id="redeemList" class="mt"></div></div></section></div><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div><script>'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const LS_KEY ='brushquiz_v1';
@@ -304,6 +304,7 @@ conf: conf ||'', state: state ||''
 if(DB.qlog.length > 6000) DB.qlog = DB.qlog.slice(-4000);
 earnForAttempt(qid, ok, state);
 renderHud();
+renderJavaRankCard();
 }
 function qLogs(qid, from, to){
 return (DB.qlog ||[]).filter(l => l.qid === qid &&(!from || l.ts >= from)&&(!to || l.ts < to));
@@ -4662,6 +4663,48 @@ $('#recordsBox').innerHTML ='<h3>历史记录</h3><div class="scroll mt"><table 
 +'<td><button class="btn sm" data-viewrec="'+r.id+'">看错题</button></td></tr>'
 ).join('')+'</table></div>';
 }
+const JAVA_RANKS =[
+{ n:'初心者', min:40, ico:'🌱'},
+{ n:'见习生', min:120, ico:'📘'},
+{ n:'得业生', min:200, ico:'🧩'},
+{ n:'阴阳少属', min:330, ico:'⚔️'},
+{ n:'阴阳中司', min:480, ico:'🛡️'},
+{ n:'阴阳大允', min:600, ico:'🔥'},
+{ n:'阴阳名士', min:720, ico:'💠'},
+{ n:'大阴阳师', min:900, ico:'🌟'},
+{ n:'大阴阳师之主', min:1243, ico:'👑'}
+];
+function javaProgressInfo(){
+const javaBanks = DB.banks ||[];
+if(!javaBanks.length) return null;
+const attempted = new Set((DB.qlog||[]).map(l => l.qid));
+const ids = new Set();
+javaBanks.forEach(b =>(b.questions||[]).forEach(q =>{
+if(q && q.id && attempted.has(q.id)) ids.add(q.id);
+}));
+const count = ids.size;
+let idx =-1;
+JAVA_RANKS.forEach((r,i)=>{ if(count >= r.min) idx = i;});
+const next = JAVA_RANKS[idx+1]|| null;
+const current = idx >= 0 ? JAVA_RANKS[idx]:{ n:'尚未入段', min:0, ico:'🎯'};
+const previous = idx >= 0 ? current.min : 0;
+return { count, idx, current, next, previous, total:javaBanks.reduce((n,b)=>n+(b.questions||[]).length,0)};
+}
+function renderJavaRankCard(){
+const el = document.getElementById('javaRankCard');
+if(!el) return;
+const info = javaProgressInfo();
+if(!info){ el.style.display='none'; return;}
+el.style.display='block';
+const pct = info.next ? Math.min(100, Math.round(info.count/info.next.min*100)): 100;
+const remaining = info.next ? Math.max(0, info.next.min-info.count): 0;
+el.innerHTML ='<div class="between"><h3>☯ Java 学习段位</h3><span class="small muted">按完成题数晋级</span></div>'
++'<div class="row mt" style="align-items:center;gap:12px"><div class="rank-emblem">'+info.current.ico+'</div><div><div class="rank-name">'+info.current.n+'</div>'
++'<div class="rank-sub">已完成 '+info.count+' 道不同题目 · 题库共 '+info.total+' 题</div></div></div>'
++'<div class="rank-progress mt"><div class="label"><span>'+(info.next ?'距离 '+info.next.n+' 还差 '+remaining+' 题':'已达到 Java 最高段位')+'</span><span>'+info.count+(info.next?' / '+info.next.min:' / 1243')+'</span></div>'
++'<div class="expbar"><i style="width:'+pct+'%"></i></div></div>'
++'<div class="grid2 mt">'+JAVA_RANKS.map((r,i)=>'<div class="small" style="padding:7px 9px;border:1px solid var(--line);border-radius:10px;'+(i===info.idx?'background:var(--soft);font-weight:700':'')+'">'+r.ico+' '+r.n+' <span class="muted">· '+r.min+'题</span>'+(i<=info.idx?' ✓':'')+'</div>').join('')+'</div>';
+}
 function renderRewards(){
 ensureDefaultRewards();
 const g = gameState(), r = rankOf(g.earned), lp = levelProgress(g.answers), nx = RANKS[r.idx+1];
@@ -4673,6 +4716,7 @@ $('#rankCard').innerHTML ='<div class="rank-emblem">'+r.ico+'</div>'
 +'<div class="rank-progress"><div class="label"><span>'+(nx ?'距离 '+nx.ico+' '+nx.n+' 还差 '+needNext+' 金币（'+Math.ceil(needNext/COIN_PER_Q)+' 题）':'已达最高段位')+'</span>'
 +'<span>'+r.min+' → '+(nx ? nx.min :'MAX')+'</span></div><div class="expbar"><i style="width:'+segPct+'%"></i></div></div>'
 +'<div class="row mt" style="justify-content:flex-end"><button class="btn sm" id="btnRankEdit">改段位</button></div>';
+renderJavaRankCard();
 const got = ACHIEVEMENTS.filter(a => g.ach[a.k]).length;
 $('#achCount').textContent ='已解锁 '+got+' / '+ACHIEVEMENTS.length;
 $('#achGrid').innerHTML = ACHIEVEMENTS.map(a =>{
